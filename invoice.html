@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pure Skin | Invoice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { cream: '#fbf6f0', blush: '#ead7c4', cocoa: '#2e241f', taupe: '#72645c', terracotta: '#a86f4d', espresso: '#7e4f33' }, fontFamily: { serif: ['DM Serif Display', 'serif'], sans: ['Manrope', 'sans-serif'] } } } }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-cream text-cocoa font-sans">
+  <header class="sticky top-0 z-50 border-b border-[#dfd2c7]/80 bg-cream/90 backdrop-blur-xl">
+    <div class="mx-auto flex w-full max-w-6xl flex-col px-4 gap-4 py-4 md:flex-row md:items-center md:justify-between">
+      <a href="index.html" class="flex items-center gap-3"><img src="logo pure skin.jpeg" alt="Logo Pure Skin" class="h-14 w-14 rounded-full object-cover ring-2 ring-blush"><div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Pure Skin</p><h1 class="font-serif text-3xl leading-none">Pure Skin</h1></div></a>
+      <nav class="flex flex-wrap gap-3 text-sm font-bold text-taupe md:gap-6"><a class="hover:text-terracotta" href="index.html">Beranda</a><a class="text-terracotta" href="catalog.html">Katalog</a><a class="hover:text-terracotta" href="review.html">Review</a></nav><a href="cart.html" class="relative flex w-fit items-center gap-2 rounded-full border border-[#dfd2c7] bg-white px-4 py-2 font-bold text-taupe transition hover:border-terracotta hover:text-terracotta"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>Keranjang<span data-cart-count class="hidden absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-terracotta text-xs font-bold text-white">0</span></a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-4xl px-4 py-14">
+    <section id="invoiceContent" class="rounded-3xl border border-[#dfd2c7] bg-white/80 p-6 shadow-xl shadow-[#563a2b]/10 md:p-10">
+      <div class="flex flex-col gap-6 border-b border-[#dfd2c7] pb-8 md:flex-row md:items-start md:justify-between">
+        <div class="flex items-center gap-3">
+          <img src="logo pure skin.jpeg" alt="Logo Pure Skin" class="h-16 w-16 rounded-full object-cover ring-2 ring-blush">
+          <div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Pure Skin</p><p class="font-serif text-3xl leading-none">Pure Skin</p></div>
+        </div>
+        <div class="md:text-right">
+          <p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Invoice</p>
+          <h2 id="invoiceNumber" class="mt-1 font-serif text-3xl"></h2>
+          <p id="invoiceDate" class="mt-1 text-taupe"></p>
+          <span class="mt-3 inline-flex rounded-full bg-blush px-4 py-1 text-sm font-bold text-espresso">Menunggu Pembayaran</span>
+        </div>
+      </div>
+
+      <div class="grid gap-6 py-8 md:grid-cols-2">
+        <div class="rounded-2xl bg-cream p-5"><p class="mb-2 text-xs font-bold uppercase tracking-[.18em] text-terracotta">Ditagihkan Kepada</p><div id="invoiceCustomer"></div></div>
+        <div class="rounded-2xl bg-cream p-5"><p class="mb-2 text-xs font-bold uppercase tracking-[.18em] text-terracotta">Metode Pembayaran</p><div id="invoicePayment"></div></div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-[#dfd2c7]">
+        <table class="min-w-[560px] w-full border-collapse text-left">
+          <thead class="bg-terracotta text-white"><tr><th class="p-4">No</th><th class="p-4">Produk</th><th class="p-4 text-right">Harga</th><th class="p-4 text-center">Jumlah</th><th class="p-4 text-right">Subtotal</th></tr></thead>
+          <tbody id="invoiceItems"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-6 ml-auto grid max-w-sm gap-2 rounded-2xl bg-cream p-5">
+        <div class="flex justify-between text-taupe"><span class="font-bold">Total Item</span><span id="invoiceTotalQty" class="font-bold"></span></div>
+        <div class="flex items-center justify-between border-t border-[#dfd2c7] pt-3"><span class="font-bold">Total Pembayaran</span><span id="invoiceTotal" class="text-2xl font-bold text-espresso"></span></div>
+      </div>
+
+      <p class="mt-8 text-center text-taupe">Terima kasih telah berbelanja di Pure Skin.</p>
+
+      <div class="no-print mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <button type="button" id="printInvoice" class="rounded-full bg-terracotta px-6 py-3 font-bold text-white transition hover:bg-espresso">Cetak Invoice</button>
+        <a href="catalog.html" class="rounded-full bg-blush px-6 py-3 text-center font-bold text-cocoa transition hover:bg-terracotta hover:text-white">Belanja Lagi</a>
+      </div>
+    </section>
+
+    <section id="invoiceEmpty" class="hidden rounded-3xl border border-[#dfd2c7] bg-white/75 p-8 text-center shadow-xl shadow-[#563a2b]/10">
+      <h3 class="font-serif text-4xl">Invoice tidak ditemukan.</h3>
+      <p class="mt-3 text-taupe">Lakukan pemesanan dari katalog terlebih dahulu.</p>
+      <a href="catalog.html" class="mt-6 inline-flex rounded-full bg-terracotta px-6 py-3 font-bold text-white transition hover:bg-espresso">Ke katalog</a>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#dfd2c7] bg-white/60 py-10"><div class="mx-auto flex w-full max-w-6xl flex-col px-4 gap-4 md:flex-row md:items-end md:justify-between"><div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Pure Skin</p><h2 class="mt-2 max-w-2xl font-serif text-3xl">The Essence of Purity: Sophistication in Every Drop</h2></div><div class="text-taupe"><p>Instagram: @pureskin</p><p>Email: hello@pureskin.com</p><p>Alamat: Indonesia</p></div></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>

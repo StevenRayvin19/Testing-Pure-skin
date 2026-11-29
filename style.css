@@ -1,0 +1,20 @@
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(circle at top left, rgba(234, 215, 196, .9), transparent 32%),
+    linear-gradient(180deg, #fbf6f0 0%, #f5eee7 100%);
+}
+img { display: block; }
+button, input, select, textarea { font: inherit; }
+/* Input jumlah produk: sembunyikan panah bawaan browser */
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qty-input { -moz-appearance: textfield; appearance: textfield; }
+
+/* Cetak invoice: sembunyikan elemen non-invoice */
+@media print {
+  body { background: #fff !important; }
+  header, footer, .no-print { display: none !important; }
+  main { padding: 0 !important; }
+  #invoiceContent { box-shadow: none !important; border: 0 !important; }
+}

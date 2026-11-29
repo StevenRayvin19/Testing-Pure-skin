@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pure Skin | Katalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { cream: '#fbf6f0', blush: '#ead7c4', cocoa: '#2e241f', taupe: '#72645c', terracotta: '#a86f4d', espresso: '#7e4f33' }, fontFamily: { serif: ['DM Serif Display', 'serif'], sans: ['Manrope', 'sans-serif'] } } } }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-cream text-cocoa font-sans">
+  <header class="sticky top-0 z-50 border-b border-[#dfd2c7]/80 bg-cream/90 backdrop-blur-xl">
+    <div class="mx-auto flex w-full max-w-6xl flex-col px-4 gap-4 py-4 md:flex-row md:items-center md:justify-between">
+      <a href="index.html" class="flex items-center gap-3"><img src="logo pure skin.jpeg" alt="Logo Pure Skin" class="h-14 w-14 rounded-full object-cover ring-2 ring-blush"><div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Pure Skin</p><h1 class="font-serif text-3xl leading-none">Pure Skin</h1></div></a>
+      <nav class="flex flex-wrap gap-3 text-sm font-bold text-taupe md:gap-6"><a class="hover:text-terracotta" href="index.html">Beranda</a><a class="text-terracotta" href="catalog.html">Katalog</a><a class="hover:text-terracotta" href="review.html">Review</a></nav><a href="cart.html" class="relative flex w-fit items-center gap-2 rounded-full border border-[#dfd2c7] bg-white px-4 py-2 font-bold text-taupe transition hover:border-terracotta hover:text-terracotta"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>Keranjang<span data-cart-count class="hidden absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-terracotta text-xs font-bold text-white">0</span></a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl px-4 py-14">
+    <section class="mb-10">
+      <p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Catalog</p>
+      <h2 class="mt-3 font-serif text-5xl leading-tight md:text-6xl">Temukan produk Pure Skin yang sesuai kebutuhan kulitmu.</h2>
+      <p class="mt-4 max-w-3xl text-lg leading-8 text-taupe">Gunakan search, filter, dan sorting untuk melihat semua produk. Klik detail untuk melihat foto produk, ingredients, dan manfaatnya.</p>
+    </section>
+
+    <section class="mb-10 rounded-3xl border border-[#dfd2c7] bg-white/70 p-5 shadow-xl shadow-[#563a2b]/10 md:p-7">
+      <div class="grid gap-5">
+        <label class="grid gap-2 font-bold">Search
+          <input type="search" id="searchInput" placeholder="Cari moisturizer, serum, brightening..." class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta">
+        </label>
+        <div>
+          <p class="mb-3 font-bold">Filter Kategori</p>
+          <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <p class="mb-3 font-bold">Filter Kondisi Kulit</p>
+          <div id="skinFilters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <p class="mb-3 font-bold">Filter Harga</p>
+          <div id="priceFilters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <label class="grid gap-2 font-bold">Sorting
+          <select id="sortSelect" class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta">
+            <option value="default">Default</option><option value="az">Nama A-Z</option><option value="za">Nama Z-A</option><option value="low">Harga Termurah</option><option value="high">Harga Termahal</option>
+          </select>
+        </label>
+        <button type="button" id="resetFilter" class="w-fit rounded-full bg-blush px-5 py-3 font-bold transition hover:bg-terracotta hover:text-white">Reset Filter</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        <div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Semua Produk</p><h3 class="font-serif text-4xl">Catalog Pure Skin</h3></div>
+        <p class="font-bold text-taupe"><span id="resultCount">0</span> produk ditemukan</p>
+      </div>
+      <div id="productGrid" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#dfd2c7] bg-white/60 py-10"><div class="mx-auto flex w-full max-w-6xl flex-col px-4 gap-4 md:flex-row md:items-end md:justify-between"><div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Pure Skin</p><h2 class="mt-2 max-w-2xl font-serif text-3xl">The Essence of Purity: Sophistication in Every Drop</h2></div><div class="text-taupe"><p>Instagram: @pureskin</p><p>Email: hello@pureskin.com</p><p>Alamat: Indonesia</p></div></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>
