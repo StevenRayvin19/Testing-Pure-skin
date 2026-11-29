@@ -12,8 +12,3 @@ Website katalog produk PureSkin Skincare - Proyek Kelompok Pengembangan Web Sist
 
 Data keranjang, pesanan, invoice, dan review disimpan di localStorage browser (tanpa backend/database).
 
-Anggota Kelompok:
-* Bill Johnsons Theo (241120256)
-* Steven Rayvin (241121201)
-* Stefanny Fransisca Sanusi (241121052)
-* Octavianie Ongky (241120353)
