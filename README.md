@@ -1,5 +1,5 @@
 # catalog-skincare-pureskin
-Website katalog produk PureSkin Skincare - Proyek Kelompok Pengembangan Web Sistem Informasi Kelas A Sore.
+Website katalog produk PureSkin Skincare.
 
 ## Halaman
 * index.html — Beranda
