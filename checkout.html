@@ -35,13 +35,43 @@
         <label class="grid gap-2 font-bold">Email<input type="email" id="buyerEmail" placeholder="Contoh: nama@email.com" required autocomplete="email" class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta"></label>
         <label class="grid gap-2 font-bold">No. HP<input type="tel" id="buyerPhone" placeholder="Contoh: 081234567890" required pattern="^(\+62|62|0)[0-9]{8,13}$" title="Masukkan nomor HP yang valid, contoh: 081234567890" autocomplete="tel" class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta"></label>
         <label class="grid gap-2 font-bold">Alamat Lengkap<textarea id="buyerAddress" rows="4" placeholder="Nama jalan, nomor rumah, kelurahan, kecamatan, kota, kode pos" required minlength="10" autocomplete="street-address" class="resize-y rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta"></textarea></label>
-        <label class="grid gap-2 font-bold">Metode Pembayaran
-          <select id="paymentMethod" required class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta">
-            <option value="Transfer Bank">Transfer Bank</option>
-            <option value="E-Wallet">E-Wallet</option>
-            <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
-          </select>
-        </label>
+        <label class="grid gap-2 font-bold">
+  Metode Pembayaran
+  <select id="paymentMethod" required
+    class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta">
+
+    <option value="" selected disabled>Pilih metode pembayaran</option>
+
+    <optgroup label="Transfer Bank">
+      <option value="bca">BCA</option>
+      <option value="mandiri">Bank Mandiri</option>
+      <option value="bni">BNI</option>
+    </optgroup>
+
+    <optgroup label="Dompet Digital">
+      <option value="gopay">GoPay</option>
+      <option value="ovo">OVO</option>
+      <option value="dana">DANA</option>
+    </optgroup>
+
+    <optgroup label="Metode Lain">
+      <option value="cod">COD (Bayar di Tempat)</option>
+    </optgroup>
+
+  </select>
+</label>
+
+<div id="paymentMethodInfo"
+  class="rounded-2xl bg-cream p-4 text-sm leading-6 text-taupe">
+  Pilih metode pembayaran untuk melihat informasi pembayaran.
+</div>
+
+<p class="-mt-2 text-xs leading-5 text-taupe">
+  Pilihan pembayaran pada website ini merupakan simulasi.
+  Nomor rekening atau akun pembayaran perlu disesuaikan
+  dengan data resmi Pure Skin.
+</p>
+           
         <button type="submit" class="rounded-full bg-terracotta px-6 py-3 font-bold text-white transition hover:bg-espresso">Bayar & Lihat Invoice</button>
         <a href="catalog.html" class="text-center font-bold text-taupe transition hover:text-terracotta">Kembali ke katalog</a>
       </form>
@@ -49,6 +79,35 @@
       <aside class="rounded-3xl border border-[#dfd2c7] bg-white/75 p-6 shadow-xl shadow-[#563a2b]/10 lg:sticky lg:top-28">
         <h3 class="font-serif text-3xl">Ringkasan Pesanan</h3>
         <div id="orderSummary" class="mt-4"></div>
+        <div class="mt-5 rounded-2xl border border-[#dfd2c7] bg-white/80 p-4">
+
+  <h4 class="font-bold">Kode Promo</h4>
+
+  <p class="mt-1 text-sm leading-6 text-taupe">
+    Masukkan kode voucher untuk mendapatkan potongan harga.
+  </p>
+
+  <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+
+    <input type="text"
+      id="promoCode"
+      placeholder="Contoh: PURE10"
+      class="min-w-0 flex-1 rounded-xl border border-[#dfd2c7] bg-white px-3 py-2 uppercase outline-none focus:border-terracotta"
+      aria-label="Kode promo">
+
+    <button type="button"
+      id="applyPromo"
+      class="rounded-xl bg-blush px-4 py-2 font-bold transition hover:bg-terracotta hover:text-white">
+      Gunakan
+    </button>
+
+  </div>
+
+  <p id="promoMessage" class="mt-2 text-sm" aria-live="polite">
+    Kode uji coba: PURE10 atau HEMAT20.
+  </p>
+
+</div>
       </aside>
     </section>
 
