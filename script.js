@@ -975,37 +975,104 @@ function initCheckoutPage() {
 function initInvoicePage() {
   const invoiceContent = document.getElementById("invoiceContent");
   const invoiceEmpty = document.getElementById("invoiceEmpty");
+
   if (!invoiceContent) return;
+
   const invoice = loadInvoice();
+
   if (!invoice || !Array.isArray(invoice.items)) {
     invoiceContent.classList.add("hidden");
     invoiceEmpty.classList.remove("hidden");
     return;
   }
-  const paymentNotes = {
-    "Transfer Bank": "Silakan lakukan transfer bank sesuai total pembayaran. Pesanan diproses setelah pembayaran dikonfirmasi.",
-    "E-Wallet": "Silakan selesaikan pembayaran melalui e-wallet sesuai total pembayaran. Pesanan diproses setelah pembayaran dikonfirmasi.",
-    "COD (Bayar di Tempat)": "Pembayaran dilakukan saat pesanan diterima."
-  };
-  const rows = invoice.items.map(function (item, index) {
-    return '<tr class="border-b border-[#dfd2c7]"><td class="p-4">' + (index + 1) + '</td><td class="p-4 font-bold">' + safeText(item.name) + '</td><td class="p-4 text-right">' + formatRupiah(item.price) + '</td><td class="p-4 text-center">' + item.qty + '</td><td class="p-4 text-right font-bold">' + formatRupiah(item.price * item.qty) + '</td></tr>';
-  }).join("");
-  const totalQty = invoice.items.reduce(function (sum, item) { return sum + item.qty; }, 0);
 
-  document.getElementById("invoiceNumber").textContent = invoice.number;
-  document.getElementById("invoiceDate").textContent = formatDateTime(invoice.date);
+  const rows = invoice.items.map(function (item, index) {
+    return '<tr class="border-b border-[#dfd2c7]">' +
+      '<td class="p-4">' + (index + 1) + '</td>' +
+      '<td class="p-4 font-bold">' + safeText(item.name) + '</td>' +
+      '<td class="p-4 text-right">' + formatRupiah(item.price) + '</td>' +
+      '<td class="p-4 text-center">' + item.qty + '</td>' +
+      '<td class="p-4 text-right font-bold">' +
+      formatRupiah(item.price * item.qty) + '</td>' +
+      '</tr>';
+  }).join("");
+
+  const totalQty = invoice.items.reduce(function (sum, item) {
+    return sum + item.qty;
+  }, 0);
+
+  const subtotal = typeof invoice.subtotal === "number"
+    ? invoice.subtotal
+    : invoice.items.reduce(function (sum, item) {
+        return sum + item.price * item.qty;
+      }, 0);
+
+  const discount = Number(invoice.discount || 0);
+
+  const transactionId = invoice.orderId || invoice.number || "ID tidak tersedia";
+
+  const selectedMethod = paymentMethods[invoice.payment];
+
+  const paymentLabel = selectedMethod
+    ? selectedMethod.label
+    : (invoice.paymentLabel || invoice.payment || "Belum dipilih");
+
+  const paymentInstruction = selectedMethod
+    ? selectedMethod.instruction
+    : "Silakan hubungi admin Pure Skin untuk informasi pembayaran.";
+
+  document.getElementById("invoiceNumber").textContent = transactionId;
+
+  document.getElementById("invoiceDate").textContent =
+    formatDateTime(invoice.date);
+
+  document.getElementById("invoiceStatus").textContent =
+    invoice.payment === "cod"
+      ? "Menunggu Pengiriman"
+      : "Menunggu Pembayaran";
+
   document.getElementById("invoiceCustomer").innerHTML =
-    '<p class="text-lg font-bold">' + safeText(invoice.customer.name) + '</p>' +
-    '<p class="text-taupe">' + safeText(invoice.customer.email) + '</p>' +
-    '<p class="text-taupe">' + safeText(invoice.customer.phone) + '</p>' +
-    '<p class="mt-1 text-taupe">' + safeText(invoice.customer.address) + '</p>';
+    '<p class="text-lg font-bold">' +
+    safeText(invoice.customer.name) + '</p>' +
+    '<p class="text-taupe">' +
+    safeText(invoice.customer.email) + '</p>' +
+    '<p class="text-taupe">' +
+    safeText(invoice.customer.phone) + '</p>' +
+    '<p class="mt-1 text-taupe">' +
+    safeText(invoice.customer.address) + '</p>';
+
   document.getElementById("invoicePayment").innerHTML =
-    '<p class="text-lg font-bold">' + safeText(invoice.payment) + '</p>' +
-    '<p class="mt-1 text-taupe">' + safeText(paymentNotes[invoice.payment] || "") + '</p>';
+    '<p class="text-lg font-bold">' +
+    safeText(paymentLabel) + '</p>' +
+    '<p class="mt-1 text-taupe">' +
+    safeText(paymentInstruction) + '</p>';
+
   document.getElementById("invoiceItems").innerHTML = rows;
-  document.getElementById("invoiceTotalQty").textContent = totalQty + " item";
-  document.getElementById("invoiceTotal").textContent = formatRupiah(invoice.total);
-  document.getElementById("printInvoice").addEventListener("click", function () { window.print(); });
+
+  document.getElementById("invoiceTotalQty").textContent =
+    totalQty + " item";
+
+  document.getElementById("invoiceSubtotal").textContent =
+    formatRupiah(subtotal);
+
+  document.getElementById("invoiceDiscount").textContent =
+    "- " + formatRupiah(discount);
+
+  document.getElementById("invoicePromoRow").classList.toggle(
+    "hidden",
+    discount <= 0
+  );
+
+  document.getElementById("invoiceTotal").textContent =
+    formatRupiah(
+      typeof invoice.total === "number"
+        ? invoice.total
+        : subtotal - discount
+    );
+
+  document.getElementById("printInvoice").addEventListener("click", function () {
+    window.print();
+  });
 }
 
 initCatalogPage();
