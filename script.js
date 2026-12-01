@@ -345,6 +345,129 @@ function getFilteredProducts() {
 
   return filteredProducts;
 }
+  
+function renderCatalog() {
+  const filteredProducts = getFilteredProducts();
+
+  // Tampilkan jumlah produk
+  resultCount.textContent = filteredProducts.length;
+
+  // Jika produk tidak ditemukan
+  if (filteredProducts.length === 0) {
+    productGrid.innerHTML = `
+      <div class="col-span-full rounded-3xl border border-[#dfd2c7] bg-white/70 p-8 text-center">
+        <p class="font-bold text-espresso">Produk tidak ditemukan</p>
+        <p class="mt-2 text-taupe">
+          Coba kata kunci atau filter lainnya.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  // Tampilkan kartu produk
+  productGrid.innerHTML = filteredProducts.map(function(product) {
+    const index = products.indexOf(product);
+    const qty = quantityState[index] || 1;
+
+    const tags = getProductSkins(product).map(function(skin) {
+      return `
+        <span class="rounded-full bg-blush px-3 py-1 text-xs font-bold text-espresso">
+          ${safeText(formatLabel(skin))}
+        </span>
+      `;
+    }).join("");
+
+    return `
+      <article class="overflow-hidden rounded-3xl border border-[#dfd2c7] bg-white/75 shadow-xl shadow-[#563a2b]/10">
+
+        <img src="${safeText(product.image)}"
+          alt="${safeText(product.name)}"
+          class="h-64 w-full object-cover">
+
+        <div class="p-5">
+
+          <p class="text-xs font-bold uppercase tracking-[.18em] text-terracotta">
+            ${safeText(formatLabel(product.category))}
+          </p>
+
+          <h4 class="mt-2 text-xl font-bold">
+            ${safeText(product.name)}
+          </h4>
+
+          <p class="mt-3 text-sm leading-7 text-taupe">
+            ${safeText(product.description)}
+          </p>
+
+          <div class="mt-3 flex justify-between items-center">
+            <p class="text-lg font-bold text-espresso">
+              ${formatRupiah(product.price)}
+            </p>
+            <p class="text-sm font-bold text-terracotta">
+              ★ ${safeText(product.rating)}/5
+            </p>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            ${tags}
+          </div>
+
+          <div class="mt-5 flex items-center gap-3">
+
+            <div class="flex items-center rounded-full border border-[#dfd2c7] bg-white">
+
+              <button type="button"
+                data-qty-action="minus"
+                data-index="${index}"
+                class="h-10 w-10 rounded-full font-bold">
+                −
+              </button>
+
+              <input type="number"
+                id="qty-${index}"
+                data-qty-input
+                data-index="${index}"
+                value="${qty}"
+                min="1"
+                max="${maxQuantity}"
+                class="w-10 bg-transparent text-center font-bold">
+
+              <button type="button"
+                data-qty-action="plus"
+                data-index="${index}"
+                class="h-10 w-10 rounded-full font-bold">
+                +
+              </button>
+
+            </div>
+
+            <button type="button"
+              data-buy
+              data-index="${index}"
+              class="flex-1 rounded-full bg-terracotta px-4 py-3 text-sm font-bold text-white">
+              Beli
+            </button>
+
+          </div>
+
+          <button type="button"
+            data-add-cart="true"
+            data-index="${index}"
+            class="mt-3 w-full rounded-full border-2 border-terracotta px-4 py-3 text-sm font-bold text-terracotta">
+            + Tambah ke Keranjang
+          </button>
+
+          <a href="detail.html?id=${index}"
+            class="mt-3 inline-flex w-full justify-center rounded-full bg-blush px-4 py-3 text-sm font-bold text-cocoa">
+            Lihat Detail
+          </a>
+
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
 
   productGrid.addEventListener("click", function (event) {
     const button = event.target.closest("[data-qty-action], [data-buy], [data-add-cart]");
