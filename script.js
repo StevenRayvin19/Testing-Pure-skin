@@ -210,15 +210,25 @@ function generateTransactionId() {
 }
 
 function loadSavedReviews() {
-  const savedReviews = localStorage.getItem(reviewStorageKey);
-  if (!savedReviews) return defaultReviews.slice();
   try {
+    const savedReviews = localStorage.getItem(reviewStorageKey);
+
+    if (!savedReviews) {
+      return defaultReviews.slice();
+    }
+
     const parsedReviews = JSON.parse(savedReviews);
-    return Array.isArray(parsedReviews) ? parsedReviews : defaultReviews.slice();
+
+    return Array.isArray(parsedReviews)
+      ? parsedReviews
+      : defaultReviews.slice();
+
   } catch (error) {
+    console.warn("Penyimpanan review tidak tersedia:", error);
     return defaultReviews.slice();
   }
 }
+
 function saveReviewsToStorage() { localStorage.setItem(reviewStorageKey, JSON.stringify(reviews)); }
 function formatRupiah(value) { return "Rp" + Number(value).toLocaleString("id-ID"); }
 function formatLabel(value) {
@@ -231,8 +241,10 @@ function safeText(value) {
 function getProductSkins(product) { return Array.isArray(product.skins) ? product.skins : [product.skin || "all"]; }
 function getProductId() { return Number(new URLSearchParams(window.location.search).get("id")); }
 
+
 function initCatalogPage() {
   const searchInput = document.getElementById("searchInput");
+  const searchButton = document.getElementById("searchButton");
   const sortSelect = document.getElementById("sortSelect");
   const resetFilter = document.getElementById("resetFilter");
   const resultCount = document.getElementById("resultCount");
@@ -244,257 +256,285 @@ function initCatalogPage() {
 
   if (!productGrid) return;
 
-  function updateFilterSummaries() {
-    const categoryText = categoryFilter.options[categoryFilter.selectedIndex].text;
-    const skinText = skinFilter.options[skinFilter.selectedIndex].text;
-    const priceText = priceFilter.options[priceFilter.selectedIndex].text;
+  function renderCatalog() {
+    const keyword = searchInput
+      ? searchInput.value.trim().toLowerCase()
+      : "";
 
-    document.getElementById("categoryFilterSummary").textContent =
-      categoryFilter.value === "all" ? "Semua kategori" : categoryText;
+    let filtered = products.filter(function(product) {
 
-    document.getElementById("skinFilterSummary").textContent =
-      skinFilter.value === "all" ? "Semua kondisi kulit" : skinText;
+      const skins = getProductSkins(product);
 
-    document.getElementById("priceFilterSummary").textContent =
-      priceFilter.value === "all" ? "Semua harga" : priceText;
-  }
+      const searchData = [
+        product.name,
+        product.category,
+        product.description,
+        product.ingredients,
+        product.benefits,
+        ...skins
+      ].join(" ").toLowerCase();
 
-  [categoryFilter, skinFilter, priceFilter].forEach(function (select) {
-    select.addEventListener("change", function () {
-      filterState.category = categoryFilter.value;
-      filterState.skin = skinFilter.value;
-      filterState.price = priceFilter.value;
+      const matchSearch = keyword === "" ||
+        searchData.includes(keyword);
 
-      updateFilterSummaries();
-      renderCatalog();
+      const matchCategory =
+        !categoryFilter ||
+        categoryFilter.value === "all" ||
+        product.category === categoryFilter.value;
+
+      const matchSkin =
+        !skinFilter ||
+        skinFilter.value === "all" ||
+        skins.includes(skinFilter.value);
+
+      let matchPrice = true;
+
+      const selectedPrice = priceFilter
+        ? priceFilter.value
+        : "all";
+
+      if (selectedPrice === "under-50000") {
+        matchPrice = product.price < 50000;
+      }
+
+      if (selectedPrice === "50000-100000") {
+        matchPrice =
+          product.price >= 50000 &&
+          product.price <= 100000;
+      }
+
+      if (selectedPrice === "100000-200000") {
+        matchPrice =
+          product.price > 100000 &&
+          product.price <= 200000;
+      }
+
+      if (selectedPrice === "over-200000") {
+        matchPrice = product.price > 200000;
+      }
+
+      return matchSearch &&
+        matchCategory &&
+        matchSkin &&
+        matchPrice;
     });
-  });
 
-  updateFilterSummaries();
+    // Pengurutan produk
+    const sort = sortSelect
+      ? sortSelect.value
+      : "default";
 
-function getFilteredProducts() {
-  const keyword = searchInput.value
-    .toLowerCase()
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    if (sort === "az") {
+      filtered.sort((a, b) => a.name.localeCompare(b.name));
+    }
 
-  const keywords = keyword.split(/\s+/).filter(Boolean);
+    if (sort === "za") {
+      filtered.sort((a, b) => b.name.localeCompare(a.name));
+    }
 
-  let filteredProducts = products.filter(function (product) {
+    if (sort === "low") {
+      filtered.sort((a, b) => a.price - b.price);
+    }
 
-    const productSkins = getProductSkins(product);
+    if (sort === "high") {
+      filtered.sort((a, b) => b.price - a.price);
+    }
 
-    // Gabungkan seluruh informasi produk untuk pencarian
-    const searchableText = [
-      product.name,
-      product.description,
-      product.ingredients,
-      product.benefits,
-      product.category,
-      formatLabel(product.category),
-      ...productSkins,
-      ...productSkins.map(formatLabel)
-    ]
-      .join(" ")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
+    // Perbarui jumlah produk
+    if (resultCount) {
+      resultCount.textContent = filtered.length;
+    }
 
-    // Semua kata pencarian harus ditemukan
-    const searchMatch = keywords.every(function (word) {
-      return searchableText.includes(word);
-    });
-
-    const categoryMatch =
-      filterState.category === "all" ||
-      product.category === filterState.category;
-
-    const skinMatch =
-      filterState.skin === "all" ||
-      productSkins.includes(filterState.skin);
-
-    let priceMatch = true;
-
-    if (filterState.price === "under-50000")
-      priceMatch = product.price < 50000;
-
-    if (filterState.price === "50000-100000")
-      priceMatch = product.price >= 50000 && product.price <= 100000;
-
-    if (filterState.price === "100000-200000")
-      priceMatch = product.price > 100000 && product.price <= 200000;
-
-    if (filterState.price === "over-200000")
-      priceMatch = product.price > 200000;
-
-    return searchMatch && categoryMatch && skinMatch && priceMatch;
-  });
-
-  if (sortSelect.value === "az")
-    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
-
-  if (sortSelect.value === "za")
-    filteredProducts.sort((a, b) => b.name.localeCompare(a.name));
-
-  if (sortSelect.value === "low")
-    filteredProducts.sort((a, b) => a.price - b.price);
-
-  if (sortSelect.value === "high")
-    filteredProducts.sort((a, b) => b.price - a.price);
-
-  return filteredProducts;
-}
-  
-function renderCatalog() {
-  const filteredProducts = getFilteredProducts();
-
-  // Tampilkan jumlah produk
-  resultCount.textContent = filteredProducts.length;
-
-  // Jika produk tidak ditemukan
-  if (filteredProducts.length === 0) {
-    productGrid.innerHTML = `
-      <div class="col-span-full rounded-3xl border border-[#dfd2c7] bg-white/70 p-8 text-center">
-        <p class="font-bold text-espresso">Produk tidak ditemukan</p>
-        <p class="mt-2 text-taupe">
-          Coba kata kunci atau filter lainnya.
-        </p>
-      </div>
-    `;
-    return;
-  }
-
-  // Tampilkan kartu produk
-  productGrid.innerHTML = filteredProducts.map(function(product) {
-    const index = products.indexOf(product);
-    const qty = quantityState[index] || 1;
-
-    const tags = getProductSkins(product).map(function(skin) {
-      return `
-        <span class="rounded-full bg-blush px-3 py-1 text-xs font-bold text-espresso">
-          ${safeText(formatLabel(skin))}
-        </span>
+    // Jika produk tidak ditemukan
+    if (filtered.length === 0) {
+      productGrid.innerHTML = `
+        <div class="col-span-full rounded-3xl bg-white p-8 text-center">
+          <h3 class="text-xl font-bold">Produk tidak ditemukan</h3>
+          <p class="mt-2 text-taupe">
+            Coba gunakan kata kunci atau filter lainnya.
+          </p>
+        </div>
       `;
-    }).join("");
+      return;
+    }
 
-    return `
-      <article class="overflow-hidden rounded-3xl border border-[#dfd2c7] bg-white/75 shadow-xl shadow-[#563a2b]/10">
+    // Tampilkan produk
+    productGrid.innerHTML = filtered.map(function(product) {
 
-        <img src="${safeText(product.image)}"
-          alt="${safeText(product.name)}"
-          class="h-64 w-full object-cover">
+      const index = products.indexOf(product);
 
-        <div class="p-5">
+      const tags = getProductSkins(product).map(function(skin) {
+        return `
+          <span class="rounded-full bg-blush px-3 py-1 text-sm font-bold">
+            ${safeText(formatLabel(skin))}
+          </span>
+        `;
+      }).join("");
 
-          <p class="text-xs font-bold uppercase tracking-[.18em] text-terracotta">
-            ${safeText(formatLabel(product.category))}
-          </p>
+      return `
+        <article class="overflow-hidden rounded-3xl border border-[#dfd2c7] bg-white/75 shadow-xl">
 
-          <h4 class="mt-2 text-xl font-bold">
-            ${safeText(product.name)}
-          </h4>
+          <img
+            src="${safeText(product.image)}"
+            alt="${safeText(product.name)}"
+            class="h-64 w-full object-cover"
+          >
 
-          <p class="mt-3 text-sm leading-7 text-taupe">
-            ${safeText(product.description)}
-          </p>
+          <div class="p-5">
 
-          <div class="mt-3 flex justify-between items-center">
-            <p class="text-lg font-bold text-espresso">
+            <p class="text-xs font-bold uppercase text-terracotta">
+              ${safeText(formatLabel(product.category))}
+            </p>
+
+            <h3 class="mt-2 text-xl font-bold">
+              ${safeText(product.name)}
+            </h3>
+
+            <p class="mt-3 leading-7 text-taupe">
+              ${safeText(product.description)}
+            </p>
+
+            <p class="mt-4 text-lg font-bold">
               ${formatRupiah(product.price)}
             </p>
-            <p class="text-sm font-bold text-terracotta">
-              ★ ${safeText(product.rating)}/5
+
+            <p class="mt-1 font-bold text-terracotta">
+              Penilaian ${safeText(product.rating)}/5
             </p>
-          </div>
 
-          <div class="mt-4 flex flex-wrap gap-2">
-            ${tags}
-          </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              ${tags}
+            </div>
 
-          <div class="mt-5 flex items-center gap-3">
+            <div class="mt-5 flex items-center gap-3">
 
-            <div class="flex items-center rounded-full border border-[#dfd2c7] bg-white">
+              <div class="flex items-center rounded-full border border-[#dfd2c7]">
 
-              <button type="button"
-                data-qty-action="minus"
+                <button
+                  type="button"
+                  data-qty-action="minus"
+                  data-index="${index}"
+                  class="h-10 w-10 font-bold"
+                >−</button>
+
+                <input
+                  type="number"
+                  id="qty-${index}"
+                  data-qty-input
+                  data-index="${index}"
+                  value="${quantityState[index] || 1}"
+                  min="1"
+                  max="${maxQuantity}"
+                  class="w-10 text-center font-bold"
+                >
+
+                <button
+                  type="button"
+                  data-qty-action="plus"
+                  data-index="${index}"
+                  class="h-10 w-10 font-bold"
+                >+</button>
+
+              </div>
+
+              <button
+                type="button"
+                data-buy
                 data-index="${index}"
-                class="h-10 w-10 rounded-full font-bold">
-                −
-              </button>
-
-              <input type="number"
-                id="qty-${index}"
-                data-qty-input
-                data-index="${index}"
-                value="${qty}"
-                min="1"
-                max="${maxQuantity}"
-                class="w-10 bg-transparent text-center font-bold">
-
-              <button type="button"
-                data-qty-action="plus"
-                data-index="${index}"
-                class="h-10 w-10 rounded-full font-bold">
-                +
+                class="flex-1 rounded-full bg-terracotta px-4 py-3 font-bold text-white"
+              >
+                Beli
               </button>
 
             </div>
 
-            <button type="button"
-              data-buy
+            <button
+              type="button"
+              data-add-cart="true"
               data-index="${index}"
-              class="flex-1 rounded-full bg-terracotta px-4 py-3 text-sm font-bold text-white">
-              Beli
+              class="mt-3 w-full rounded-full border-2 border-terracotta px-4 py-3 font-bold text-terracotta"
+            >
+              + Tambah ke Keranjang
             </button>
 
+            <a
+              href="detail.html?id=${index}"
+              class="mt-3 flex justify-center rounded-full bg-blush px-4 py-3 font-bold"
+            >
+              Lihat Detail
+            </a>
+
           </div>
+        </article>
+      `;
+    }).join("");
+  }
 
-          <button type="button"
-            data-add-cart="true"
-            data-index="${index}"
-            class="mt-3 w-full rounded-full border-2 border-terracotta px-4 py-3 text-sm font-bold text-terracotta">
-            + Tambah ke Keranjang
-          </button>
+  // Pencarian
+  if (searchInput) {
+    searchInput.addEventListener("input", renderCatalog);
+  }
 
-          <a href="detail.html?id=${index}"
-            class="mt-3 inline-flex w-full justify-center rounded-full bg-blush px-4 py-3 text-sm font-bold text-cocoa">
-            Lihat Detail
-          </a>
+  if (searchButton) {
+    searchButton.addEventListener("click", renderCatalog);
+  }
 
-        </div>
-      </article>
-    `;
-  }).join("");
-}
+  // Filter
+  [categoryFilter, skinFilter, priceFilter].forEach(function(select) {
+    if (select) {
+      select.addEventListener("change", renderCatalog);
+    }
+  });
 
+  // Pengurutan
+  if (sortSelect) {
+    sortSelect.addEventListener("change", renderCatalog);
+  }
 
-  productGrid.addEventListener("click", function (event) {
-    const button = event.target.closest("[data-qty-action], [data-buy], [data-add-cart]");
+  // Reset
+  if (resetFilter) {
+    resetFilter.addEventListener("click", function() {
+
+      if (searchInput) searchInput.value = "";
+      if (sortSelect) sortSelect.value = "default";
+      if (categoryFilter) categoryFilter.value = "all";
+      if (skinFilter) skinFilter.value = "all";
+      if (priceFilter) priceFilter.value = "all";
+
+      renderCatalog();
+    });
+  }
+
+  // Tombol produk dan keranjang
+  productGrid.addEventListener("click", function(event) {
+
+    const button = event.target.closest(
+      "[data-qty-action], [data-buy], [data-add-cart]"
+    );
 
     if (!button) return;
 
     const index = Number(button.dataset.index);
     const qtyInput = document.getElementById("qty-" + index);
 
+    if (!products[index] || !qtyInput) return;
+
     if (button.dataset.qtyAction) {
-      const change = button.dataset.qtyAction === "plus" ? 1 : -1;
+
+      const change =
+        button.dataset.qtyAction === "plus" ? 1 : -1;
+
       qtyInput.value = quantityState[index] =
         clampQuantity(Number(qtyInput.value) + change);
+
       return;
     }
 
-    if (button.dataset.addCart !== undefined) {
+    if (button.hasAttribute("data-add-cart")) {
+
       addToCart(index, clampQuantity(qtyInput.value));
 
-      const originalLabel = button.textContent;
-      button.textContent = "✓ Ditambahkan ke Keranjang";
-      button.disabled = true;
-
-      setTimeout(function () {
-        button.textContent = originalLabel;
-        button.disabled = false;
-      }, 1200);
+      button.textContent = "✓ Berhasil Ditambahkan";
 
       return;
     }
@@ -509,7 +549,8 @@ function renderCatalog() {
     window.location.href = "checkout.html";
   });
 
-  productGrid.addEventListener("change", function (event) {
+  productGrid.addEventListener("change", function(event) {
+
     if (!event.target.matches("[data-qty-input]")) return;
 
     const index = Number(event.target.dataset.index);
@@ -518,30 +559,7 @@ function renderCatalog() {
       clampQuantity(event.target.value);
   });
 
-  searchInput.addEventListener("input", renderCatalog);
-  const searchButton = document.getElementById("searchButton");
-
-searchButton.addEventListener("click", function () {
-  renderCatalog();
-});
-  sortSelect.addEventListener("change", renderCatalog);
-
-  resetFilter.addEventListener("click", function () {
-    searchInput.value = "";
-    sortSelect.value = "default";
-
-    filterState.category = "all";
-    filterState.skin = "all";
-    filterState.price = "all";
-
-    categoryFilter.value = "all";
-    skinFilter.value = "all";
-    priceFilter.value = "all";
-
-    updateFilterSummaries();
-    renderCatalog();
-  });
-
+  // Tampilkan seluruh produk saat katalog dibuka
   renderCatalog();
 }
 
