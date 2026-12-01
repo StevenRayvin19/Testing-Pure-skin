@@ -18,3 +18,64 @@ button, input, select, textarea { font: inherit; }
   main { padding: 0 !important; }
   #invoiceContent { box-shadow: none !important; border: 0 !important; }
 }
+
+/* Filter katalog bertingkat */
+.filter-accordion {
+  border: 1px solid #dfd2c7;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, .78);
+  padding: 1rem;
+}
+
+.filter-accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.filter-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-summary {
+  display: block;
+  margin-top: .2rem;
+  color: #72645c;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+.accordion-indicator {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ead7c4;
+  color: #7e4f33;
+  font-size: 1.25rem;
+  transition: transform .2s ease;
+}
+
+.filter-accordion[open] .accordion-indicator {
+  transform: rotate(45deg);
+}
+
+.filter-select {
+  width: 100%;
+  border: 1px solid #dfd2c7;
+  border-radius: .85rem;
+  background: #fff;
+  padding: .8rem 1rem;
+  color: #2e241f;
+  outline: none;
+}
+
+.filter-select:focus {
+  border-color: #a86f4d;
+}
