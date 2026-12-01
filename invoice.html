@@ -29,9 +29,18 @@
           <div><p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Pure Skin</p><p class="font-serif text-3xl leading-none">Pure Skin</p></div>
         </div>
         <div class="md:text-right">
-          <p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">Invoice</p>
-          <h2 id="invoiceNumber" class="mt-1 font-serif text-3xl"></h2>
-          <p id="invoiceDate" class="mt-1 text-taupe"></p>
+          <p class="text-xs font-bold uppercase tracking-[.22em] text-terracotta">
+  Nomor Pesanan / ID Transaksi
+</p>
+
+<h2 id="invoiceNumber" class="mt-1 font-serif text-3xl"></h2>
+
+<p id="invoiceDate" class="mt-1 text-taupe"></p>
+
+<span id="invoiceStatus"
+  class="mt-3 inline-flex rounded-full bg-blush px-4 py-1 text-sm font-bold text-espresso">
+  Menunggu Pembayaran
+</span>
           <span class="mt-3 inline-flex rounded-full bg-blush px-4 py-1 text-sm font-bold text-espresso">Menunggu Pembayaran</span>
         </div>
       </div>
@@ -49,16 +58,30 @@
       </div>
 
       <div class="mt-6 ml-auto grid max-w-sm gap-2 rounded-2xl bg-cream p-5">
-        <div class="flex justify-between text-taupe"><span class="font-bold">Total Item</span><span id="invoiceTotalQty" class="font-bold"></span></div>
-        <div class="flex items-center justify-between border-t border-[#dfd2c7] pt-3"><span class="font-bold">Total Pembayaran</span><span id="invoiceTotal" class="text-2xl font-bold text-espresso"></span></div>
-      </div>
 
-      <p class="mt-8 text-center text-taupe">Terima kasih telah berbelanja di Pure Skin.</p>
+  <div class="flex justify-between text-taupe">
+    <span class="font-bold">Total Item</span>
+    <span id="invoiceTotalQty" class="font-bold"></span>
+  </div>
 
-      <div class="no-print mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <button type="button" id="printInvoice" class="rounded-full bg-terracotta px-6 py-3 font-bold text-white transition hover:bg-espresso">Cetak Invoice</button>
-        <a href="catalog.html" class="rounded-full bg-blush px-6 py-3 text-center font-bold text-cocoa transition hover:bg-terracotta hover:text-white">Belanja Lagi</a>
-      </div>
+  <div class="flex justify-between text-taupe">
+    <span class="font-bold">Subtotal</span>
+    <span id="invoiceSubtotal" class="font-bold"></span>
+  </div>
+
+  <div id="invoicePromoRow"
+    class="hidden flex justify-between text-green-700">
+
+    <span class="font-bold">Diskon Promo</span>
+    <span id="invoiceDiscount" class="font-bold"></span>
+
+  </div>
+
+  <div class="flex items-center justify-between border-t border-[#dfd2c7] pt-3">
+    <span class="font-bold">Total Pembayaran</span>
+    <span id="invoiceTotal" class="text-2xl font-bold text-espresso"></span>
+  </div>
+</div>
     </section>
 
     <section id="invoiceEmpty" class="hidden rounded-3xl border border-[#dfd2c7] bg-white/75 p-8 text-center shadow-xl shadow-[#563a2b]/10">
