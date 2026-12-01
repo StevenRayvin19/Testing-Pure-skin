@@ -31,12 +31,26 @@
     <section class="mb-10 rounded-3xl border border-[#dfd2c7] bg-white/70 p-5 shadow-xl shadow-[#563a2b]/10 md:p-7">
   <div class="grid gap-5">
 
-    <label class="grid gap-2 font-bold">
-      Pencarian
-      <input type="search" id="searchInput"
-        placeholder="Cari pelembap, serum, kulit berjerawat..."
-        class="rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta">
-    </label>
+    <div class="grid gap-2 font-bold">
+  <label for="searchInput">Pencarian Produk</label>
+
+  <div class="flex flex-col gap-2 sm:flex-row">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="Cari nama atau kategori produk..."
+      class="min-w-0 flex-1 rounded-2xl border border-[#dfd2c7] bg-white px-4 py-3 outline-none focus:border-terracotta"
+    >
+
+    <button
+      type="button"
+      id="searchButton"
+      class="rounded-2xl bg-terracotta px-6 py-3 font-bold text-white transition hover:bg-espresso"
+    >
+      Cari Produk
+    </button>
+  </div>
+</div>
 
     <div class="grid gap-3">
 
