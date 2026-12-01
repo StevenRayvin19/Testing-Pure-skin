@@ -30,8 +30,72 @@ let reviews = loadSavedReviews();
 const filterState = { category: "all", skin: "all", price: "all" };
 const orderStorageKey = "pureSkinOrder";
 const invoiceStorageKey = "pureSkinInvoice";
+const invoiceHistoryStorageKey = "pureSkinInvoiceHistory";
 const cartStorageKey = "pureSkinCart";
 const maxQuantity = 99;
+// Daftar metode pembayaran
+const paymentMethods = {
+  bca: {
+    label: "Transfer Bank - BCA",
+    group: "Transfer Bank",
+    instruction: "Nomor rekening resmi BCA belum diatur pada prototype. Hubungi admin Pure Skin untuk memperoleh detail pembayaran."
+  },
+
+  mandiri: {
+    label: "Transfer Bank - Bank Mandiri",
+    group: "Transfer Bank",
+    instruction: "Nomor rekening resmi Bank Mandiri belum diatur pada prototype. Hubungi admin Pure Skin untuk memperoleh detail pembayaran."
+  },
+
+  bni: {
+    label: "Transfer Bank - BNI",
+    group: "Transfer Bank",
+    instruction: "Nomor rekening resmi BNI belum diatur pada prototype. Hubungi admin Pure Skin untuk memperoleh detail pembayaran."
+  },
+
+  gopay: {
+    label: "Dompet Digital - GoPay",
+    group: "Dompet Digital",
+    instruction: "Nomor akun resmi GoPay belum diatur pada prototype. Hubungi admin Pure Skin untuk memperoleh detail pembayaran."
+  },
+
+  ovo: {
+    label: "Dompet Digital - OVO",
+    group: "Dompet Digital",
+    instruction: "Nomor akun resmi OVO belum diatur pada prototype. Hubungi admin Pure Skin untuk memperoleh detail pembayaran."
+  },
+
+  dana: {
+    label: "Dompet Digital - DANA",
+    group: "Dompet Digital",
+    instruction: "Nomor akun resmi DANA belum diatur pada prototype. Hubungi admin Pure Skin untuk memperoleh detail pembayaran."
+  },
+
+  cod: {
+    label: "COD (Bayar di Tempat)",
+    group: "Metode Lain",
+    instruction: "Pembayaran dilakukan kepada kurir saat pesanan diterima."
+  }
+};
+
+
+// Daftar voucher promo
+const promoRules = {
+  PURE10: {
+    type: "percent",
+    value: 10,
+    minimum: 100000,
+    maximumDiscount: 30000,
+    description: "Diskon 10% (maksimal Rp30.000)"
+  },
+
+  HEMAT20: {
+    type: "fixed",
+    value: 20000,
+    minimum: 150000,
+    description: "Potongan Rp20.000"
+  }
+};
 const quantityState = {};
 
 function clampQuantity(value) {
@@ -88,6 +152,61 @@ function loadInvoice() {
 }
 function formatDateTime(isoString) {
   return new Date(isoString).toLocaleString("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function generateTransactionId() {
+  const now = new Date();
+
+  const pad = function (number) {
+    return String(number).padStart(2, "0");
+  };
+
+  const datePart =
+    now.getFullYear() +
+    pad(now.getMonth() + 1) +
+    pad(now.getDate());
+
+  const timePart =
+    pad(now.getHours()) +
+    pad(now.getMinutes()) +
+    pad(now.getSeconds());
+
+  let history = [];
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(invoiceHistoryStorageKey) || "[]"
+    );
+
+    if (Array.isArray(saved)) history = saved;
+
+  } catch (error) {
+    history = [];
+  }
+
+  const knownIds = history.map(function (item) {
+    return item.orderId || item.number;
+  });
+
+  const currentInvoice = loadInvoice();
+
+  if (currentInvoice) {
+    knownIds.push(currentInvoice.orderId || currentInvoice.number);
+  }
+
+  let transactionId;
+
+  do {
+    transactionId =
+      "PS-" +
+      datePart +
+      "-" +
+      timePart +
+      "-" +
+      String(Math.floor(100000 + Math.random() * 900000));
+
+  } while (knownIds.includes(transactionId));
+
+  return transactionId;
 }
 
 function loadSavedReviews() {
@@ -580,74 +699,277 @@ function initCheckoutPage() {
   const orderSummary = document.getElementById("orderSummary");
   const checkoutContent = document.getElementById("checkoutContent");
   const checkoutEmpty = document.getElementById("checkoutEmpty");
+
   if (!checkoutForm || !orderSummary) return;
 
+  const paymentMethodSelect = document.getElementById("paymentMethod");
+  const paymentMethodInfo = document.getElementById("paymentMethodInfo");
+  const promoInput = document.getElementById("promoCode");
+  const applyPromoButton = document.getElementById("applyPromo");
+  const promoMessage = document.getElementById("promoMessage");
+
+  let appliedPromoCode = "";
+
   const order = loadOrder();
+
   if (!order) {
     checkoutContent.classList.add("hidden");
     checkoutEmpty.classList.remove("hidden");
     return;
   }
 
+  function getOrderSubtotal() {
+    return order.items.reduce(function (sum, item) {
+      return sum + products[item.index].price * item.qty;
+    }, 0);
+  }
+
+  function calculatePromoDiscount(subtotal, code) {
+    const rule = promoRules[code];
+
+    if (!rule || subtotal < rule.minimum) return 0;
+
+    if (rule.type === "percent") {
+      const discount = Math.round(subtotal * rule.value / 100);
+
+      return Math.min(discount, rule.maximumDiscount || discount);
+    }
+
+    return rule.value;
+  }
+
+  function showPromoMessage(message, isSuccess) {
+    promoMessage.textContent = message;
+
+    promoMessage.className =
+      "mt-2 text-sm " +
+      (isSuccess ? "text-green-700" : "text-red-700");
+  }
+
+  function updatePaymentInfo() {
+    const method = paymentMethods[paymentMethodSelect.value];
+
+    if (!method) {
+      paymentMethodInfo.textContent =
+        "Pilih metode pembayaran untuk melihat informasi pembayaran.";
+      return;
+    }
+
+    paymentMethodInfo.innerHTML =
+      '<p class="font-bold text-cocoa">' +
+      safeText(method.label) +
+      '</p>' +
+      '<p class="mt-1">' +
+      safeText(method.instruction) +
+      '</p>';
+  }
+
   function renderSummary() {
-    let total = 0;
+    let subtotal = 0;
+
     const rows = order.items.map(function (item, position) {
       const product = products[item.index];
-      const subtotal = product.price * item.qty;
-      total += subtotal;
+      const itemSubtotal = product.price * item.qty;
+
+      subtotal += itemSubtotal;
+
       return '<div class="flex gap-4 border-b border-[#dfd2c7] py-4 last:border-0">' +
         '<img src="' + safeText(product.image) + '" alt="' + safeText(product.name) + '" class="h-20 w-20 rounded-2xl object-cover">' +
-        '<div class="flex-1"><p class="font-bold">' + safeText(product.name) + '</p><p class="text-taupe">' + formatRupiah(product.price) + '</p>' +
-        '<div class="mt-2 flex items-center gap-3"><div class="flex items-center rounded-full border border-[#dfd2c7] bg-white">' +
-        '<button type="button" data-summary-action="minus" data-position="' + position + '" class="h-9 w-9 rounded-full text-lg font-bold text-taupe hover:text-terracotta" aria-label="Kurangi jumlah">&minus;</button>' +
+        '<div class="flex-1">' +
+        '<p class="font-bold">' + safeText(product.name) + '</p>' +
+        '<p class="text-taupe">' + formatRupiah(product.price) + '</p>' +
+        '<div class="mt-2 flex items-center gap-3">' +
+        '<div class="flex items-center rounded-full border border-[#dfd2c7] bg-white">' +
+        '<button type="button" data-summary-action="minus" data-position="' + position + '" class="h-9 w-9 rounded-full text-lg font-bold text-taupe hover:text-terracotta">&minus;</button>' +
         '<span class="w-8 text-center font-bold">' + item.qty + '</span>' +
-        '<button type="button" data-summary-action="plus" data-position="' + position + '" class="h-9 w-9 rounded-full text-lg font-bold text-taupe hover:text-terracotta" aria-label="Tambah jumlah">+</button></div>' +
-        '<p class="ml-auto font-bold text-espresso">' + formatRupiah(subtotal) + '</p></div></div></div>';
+        '<button type="button" data-summary-action="plus" data-position="' + position + '" class="h-9 w-9 rounded-full text-lg font-bold text-taupe hover:text-terracotta">+</button>' +
+        '</div>' +
+        '<p class="ml-auto font-bold text-espresso">' + formatRupiah(itemSubtotal) + '</p>' +
+        '</div></div></div>';
     }).join("");
+
+    let discount = calculatePromoDiscount(subtotal, appliedPromoCode);
+
+    if (appliedPromoCode && discount === 0) {
+      const expiredCode = appliedPromoCode;
+
+      appliedPromoCode = "";
+
+      showPromoMessage(
+        "Kode " + expiredCode +
+        " tidak lagi memenuhi minimum pembelian. Potongan harga dibatalkan.",
+        false
+      );
+    }
+
+    const total = subtotal - discount;
+
     orderSummary.innerHTML = rows +
-      '<div class="mt-4 flex items-center justify-between rounded-2xl bg-cream p-4"><p class="font-bold text-taupe">Total Pembayaran</p><p class="text-2xl font-bold text-espresso">' + formatRupiah(total) + '</p></div>';
+      '<div class="mt-4 grid gap-2 rounded-2xl bg-cream p-4">' +
+      '<div class="flex items-center justify-between text-taupe">' +
+      '<p class="font-bold">Subtotal</p>' +
+      '<p class="font-bold">' + formatRupiah(subtotal) + '</p></div>' +
+
+      (discount > 0 ?
+        '<div class="flex items-center justify-between text-green-700">' +
+        '<p class="font-bold">Diskon Promo (' + safeText(appliedPromoCode) + ')</p>' +
+        '<p class="font-bold">- ' + formatRupiah(discount) + '</p></div>'
+        : '') +
+
+      '<div class="flex items-center justify-between border-t border-[#dfd2c7] pt-3">' +
+      '<p class="font-bold text-taupe">Total Pembayaran</p>' +
+      '<p class="text-2xl font-bold text-espresso">' + formatRupiah(total) + '</p>' +
+      '</div></div>';
   }
 
   orderSummary.addEventListener("click", function (event) {
     const button = event.target.closest("[data-summary-action]");
+
     if (!button) return;
+
     const item = order.items[Number(button.dataset.position)];
-    item.qty = clampQuantity(item.qty + (button.dataset.summaryAction === "plus" ? 1 : -1));
+
+    item.qty = clampQuantity(
+      item.qty +
+      (button.dataset.summaryAction === "plus" ? 1 : -1)
+    );
+
     saveOrder(order);
     renderSummary();
   });
 
+  applyPromoButton.addEventListener("click", function () {
+    const code = promoInput.value.trim().toUpperCase();
+
+    if (!code) {
+      appliedPromoCode = "";
+      showPromoMessage("Masukkan kode promo terlebih dahulu.", false);
+      renderSummary();
+      return;
+    }
+
+    const rule = promoRules[code];
+
+    if (!rule) {
+      appliedPromoCode = "";
+      showPromoMessage("Kode promo tidak ditemukan atau sudah tidak berlaku.", false);
+      renderSummary();
+      return;
+    }
+
+    const subtotal = getOrderSubtotal();
+
+    if (subtotal < rule.minimum) {
+      appliedPromoCode = "";
+
+      showPromoMessage(
+        "Minimum pembelian untuk kode " + code +
+        " adalah " + formatRupiah(rule.minimum) + ".",
+        false
+      );
+
+      renderSummary();
+      return;
+    }
+
+    appliedPromoCode = code;
+
+    showPromoMessage(
+      "Kode " + code + " berhasil digunakan: " + rule.description + ".",
+      true
+    );
+
+    renderSummary();
+  });
+
+  paymentMethodSelect.addEventListener("change", updatePaymentInfo);
+
   checkoutForm.addEventListener("submit", function (event) {
     event.preventDefault();
+
     if (!checkoutForm.checkValidity()) {
       checkoutForm.reportValidity();
       return;
     }
+
+    const selectedPayment = paymentMethodSelect.value;
+    const selectedMethod = paymentMethods[selectedPayment];
+
+    if (!selectedMethod) {
+      paymentMethodSelect.focus();
+      return;
+    }
+
     const now = new Date();
-    const pad = function (number) { return String(number).padStart(2, "0"); };
+
     const items = order.items.map(function (item) {
       const product = products[item.index];
-      return { name: product.name, image: product.image, price: product.price, qty: item.qty };
+
+      return {
+        name: product.name,
+        image: product.image,
+        price: product.price,
+        qty: item.qty
+      };
     });
+
+    const subtotal = items.reduce(function (sum, item) {
+      return sum + item.price * item.qty;
+    }, 0);
+
+    const discount = calculatePromoDiscount(subtotal, appliedPromoCode);
+    const transactionId = generateTransactionId();
+
     const invoice = {
-      number: "INV-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + String(Math.floor(1000 + Math.random() * 9000)),
+      orderId: transactionId,
+      number: transactionId,
       date: now.toISOString(),
+
       customer: {
         name: document.getElementById("buyerName").value.trim(),
         email: document.getElementById("buyerEmail").value.trim(),
         address: document.getElementById("buyerAddress").value.trim(),
         phone: document.getElementById("buyerPhone").value.trim()
       },
-      payment: document.getElementById("paymentMethod").value,
+
+      payment: selectedPayment,
+      paymentLabel: selectedMethod.label,
       items: items,
-      total: items.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0)
+      subtotal: subtotal,
+      promoCode: appliedPromoCode,
+      discount: discount,
+      total: subtotal - discount
     };
+
     localStorage.setItem(invoiceStorageKey, JSON.stringify(invoice));
+
+    let invoiceHistory = [];
+
+    try {
+      const savedHistory = JSON.parse(
+        localStorage.getItem(invoiceHistoryStorageKey) || "[]"
+      );
+
+      if (Array.isArray(savedHistory)) invoiceHistory = savedHistory;
+
+    } catch (error) {
+      invoiceHistory = [];
+    }
+
+    invoiceHistory.push(invoice);
+
+    localStorage.setItem(
+      invoiceHistoryStorageKey,
+      JSON.stringify(invoiceHistory)
+    );
+
     localStorage.removeItem(orderStorageKey);
+
     window.location.href = "invoice.html";
   });
 
   renderSummary();
+  updatePaymentInfo();
 }
 
 function initInvoicePage() {
